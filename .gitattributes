@@ -5,3 +5,7 @@
 /.gitattributes export-ignore
 /.gitignore export-ignore
 /tests/ export-ignore
+/integration/ export-ignore
+/sql_integration/ export-ignore
+/connection_integration/ export-ignore
+/tls_integration/ export-ignore
