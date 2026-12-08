@@ -244,3 +244,56 @@ Write every commit as `decryptus <decryptus@users.noreply.github.com>`, as both 
   authorization already given; do not request it again. An automatic merge is
   not a new authorization for these operations. Before merging, account for
   automatic publication/deployment triggers and obtain any missing authorization.
+
+## English source language and translation gates (where applicable)
+
+- English is the authoritative source language for interface messages, keys,
+  message structure and interpolation parameters. Define new messages in the
+  English catalog first. French and every other supported language override that
+  base; English must never derive its keys or types from a translated catalog.
+- Reuse the project's internationalization library. Keep translations in locale
+  resources, including errors, progress messages, plurals and accessible names.
+  Select the user's language independently of the source language. Preserve
+  existing localized URLs, user preferences and untranslated operational data.
+- English is the runtime fallback when a translation cannot be loaded. Validate
+  the raw locale resources before fallback or merging, so this safety mechanism
+  cannot hide missing translations in tests.
+- In every existing CI for a localized interface, run a blocking translation
+  check against the English source and every supported locale. Reject missing
+  or unknown keys, empty/whitespace-only values, invalid message structures,
+  missing required plural forms and mismatched interpolation parameters.
+  Check referenced interface keys against the source catalog as well.
+- Test the actual English fallback and locale override behavior. Prove the gate
+  fails by removing a translation in a disposable test fixture. Warnings alone,
+  ignored exit codes and checks that silently skip a supported locale are not
+  sufficient. Keep the gate in the normal pull-request CI path.
+- When adding a locale, register it with the runtime and the same completeness
+  checks. Shared brand names and identical legitimate translations are allowed;
+  copying English into a missing translation merely to pass CI is not a fix.
+- Projects without localized interfaces do not need artificial catalogs or CI
+  jobs. Apply this policy when such an interface is introduced.
+
+## Shared-library release propagation
+
+- Owner decision, 8 December 2026: after a stable Sonicprobe, DWho or HTTPdis
+  release is actually available, include its dependent libraries and applications
+  in the delivery. Allowing the new version is not sufficient: raise maintained
+  minimum requirements or exact pins to the adopted release after compatibility
+  validation. Discover current consumers; do not rely on a fixed repository list.
+- Update all coupled requirements, extras, source commits, locks, archive hashes,
+  CI environments, maintained examples and documentation in each consumer PR.
+  Verify artifacts and tag identities; do not use moving branches or `latest`.
+- Preserve historical evidence and explicit old-version/rollback fixtures. Keep
+  independently qualified image profiles separate until their whole component
+  set is updated and tested. Explain every intentional exception in the PR.
+- Review existing PRs before creating another one. Reuse an in-progress update,
+  run collection guards and relevant installed/consumer tests, and merge only
+  after checks pass on the final head under the existing merge policy.
+- Follow published stable versions, not every upstream commit or candidate.
+  Preserve interpreter support and upper bounds; report incompatible updates.
+  A shared-library dependency cycle must not cause repeated version bumps or an
+  automatic publication cascade. New releases and deployments retain their
+  existing authorization and qualification requirements.
+- Record adopted versions, consumer PRs, validation and deferred publication in
+  the delivery report. The external scheduled follow-up is recovery for missed
+  propagation; these instructions alone are not an automated CI gate.
