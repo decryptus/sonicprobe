@@ -29,6 +29,10 @@ not a standalone monitoring product. Import only the functionality you need.
 python -m pip install sonicprobe
 ```
 
+The development checkout requires **HTTPdis 0.7.2 or later**. CI exercises
+the minimum and HTTPdis 0.8.0. This source requirement change does not replace
+the metadata of an already published sonicprobe package.
+
 Python 2.7 and Python 3.5+ remain declared for compatibility. Use maintained
 Python for new deployments; older interpreters need older dependency versions.
 Native integrations may require libcurl, libmagic and system development headers.
