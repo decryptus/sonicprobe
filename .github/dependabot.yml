@@ -4,6 +4,10 @@ updates:
     directories:
       - /
       - /docs
+    # Preserve the historical runtime audit evidence. Paths are relative to each directory.
+    exclude-paths:
+      - "docs/_static/audit-runtime-pins-2026-10-07.txt"
+      - "_static/audit-runtime-pins-2026-10-07.txt"
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
