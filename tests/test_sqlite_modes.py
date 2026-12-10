@@ -46,13 +46,13 @@ class SQLiteModeTests(unittest.TestCase):
         connection.execute('INSERT INTO items VALUES (2)')
         self.assertEqual(connection.execute('SELECT count(*) FROM items').fetchone()[0], 2)
 
-    def test_default_keeps_original_driver_call_and_ignored_options(self):
+    def test_default_keeps_driver_defaults_and_ignored_options(self):
         with mock.patch.object(backsqlite3.sqlite3, 'connect') as connect:
             backsqlite3.connect_by_uri(self.uri(extra=(('unrecognized', 'unchanged'),)))
             connect.assert_called_once_with(self.path)
         with mock.patch.object(backsqlite3.sqlite3, 'connect') as connect:
             backsqlite3.connect_by_uri('sqlite3::memory:?timeout_ms=250')
-            connect.assert_called_once_with(':memory:', 0.25)
+            connect.assert_called_once_with(':memory:', timeout=0.25)
 
     def test_invalid_and_duplicate_modes_fail_before_opening(self):
         for query in ((('mode', ''),), (('mode', 'memory'),), (('mode', 'RO'),),
