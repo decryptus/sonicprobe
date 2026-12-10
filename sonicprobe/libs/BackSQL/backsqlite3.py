@@ -47,10 +47,11 @@ def connect_by_uri(uri):
             kwargs['timeout'] = float(opts['timeout_ms']) / 1000.0
         return sqlite3.connect(database, **kwargs)
 
-    # Keep the historical call unchanged, including creation and :memory: behavior.
+    # Preserve historical creation and :memory: behavior.
+    # Python 3.15 requires timeout to be passed by keyword.
     con = None
     if 'timeout_ms' in opts:
-        con = sqlite3.connect(puri[PATH], float(opts['timeout_ms']) / 1000.0)
+        con = sqlite3.connect(puri[PATH], timeout=float(opts['timeout_ms']) / 1000.0)
     else:
         con = sqlite3.connect(puri[PATH])
 

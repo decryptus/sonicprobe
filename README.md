@@ -6,9 +6,9 @@ A collection of Python infrastructure utilities used by
 The name belongs to this ecosystem's **Doctor Who** theme. Independent software;
 not affiliated with the television series.
 
-## Current release: 0.3.66
+## Current release: 0.3.67
 
-Outgoing emails include Date and Message-ID headers. Read the [release notes and mail API](docs/release-0.3.66.md) and [API guide](docs/argpolicy.md).
+SQLite connections with `timeout_ms` now work on Python 3.15 while preserving timeout units and existing database behavior. Read the [release notes](docs/release-0.3.67.md) and [API guide](docs/argpolicy.md).
 
 ## What is here?
 
