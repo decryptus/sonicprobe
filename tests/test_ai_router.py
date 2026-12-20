@@ -97,3 +97,23 @@ class Routing(unittest.TestCase):
                 with self.assertRaises(Rejected) as error:
                     chain.run('test')
                 self.assertNotIn('private', str(error.exception))
+
+    def test_custom_local_adapter_and_structured_result(self):
+        class Local(object):
+            def complete(self, prompt, context):
+                return {'answer': prompt, 'usage': len(context)}
+
+        def call(payload, timeout):
+            return Local().complete(*payload)
+
+        router = Router({'local': call, 'remote': self.fail}, ['local'])
+        result = router.run(('example', ['event']))
+        self.assertEqual(result.value, {'answer': 'example', 'usage': 1})
+        self.assertEqual(result.attempted, ('local',))
+
+    def test_refusal_never_retries(self):
+        def refusal(url, headers, body, timeout):
+            return 200, b'{"status":"completed","output":[{"type":"message","content":[{"type":"refusal"}]}]}'
+
+        first = provider('openai', 'test', lambda: 'dummy', transport=refusal)
+        self.assertRaises(Rejected, Router({'a': first, 'b': self.fail}, ['a', 'b']).run, 'test')
