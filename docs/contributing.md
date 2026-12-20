@@ -16,9 +16,16 @@ python -m twine check --strict dist/*
 CI tests core workers, helpers, SQL and local server behavior on the configured
 interpreter matrix. PyPI publishing is gated by these tests and artifact validation.
 Update `VERSION`, `RELEASE` and `setup.yml` together. Merging to master creates a
-new `vX.Y.Z` tag and publishes via Trusted Publishing (`decryptus/sonicprobe`,
+new `vX.Y.Z` or `vX.Y.ZrcN` tag and publishes via Trusted Publishing (`decryptus/sonicprobe`,
 workflow `pypi.yml`, environment `pypi`). Existing tags are never overwritten. A GitHub release with versioned notes and
 distributions is created after successful PyPI publication.
+Use a positive candidate number without leading zeroes. Candidates are
+published as prereleases and never marked latest. Keep release authorization
+separate from development approval. Record both package SHA-256 digests and
+the Python payload fingerprint from the successful build. Before promotion,
+compare the stable build against the candidate with identical runtime code,
+dependencies and build inputs apart from release identity. Keep the same
+tests and use the tested artifacts from each run without rebuilding.
 
 License: GPL-3.0-or-later; original module copyrights remain in the source.
 

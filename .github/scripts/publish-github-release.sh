@@ -34,5 +34,9 @@ shopt -s nullglob
 wheels=("$artifacts"/*.whl)
 sources=("$artifacts"/*.tar.gz)
 [[ ${#wheels[@]} == 1 && ${#sources[@]} == 1 ]]
-gh release create "$TAG" "${wheels[0]}" "${sources[0]}" --verify-tag \
+flags=()
+if [[ "$TAG" =~ rc[1-9][0-9]*$ ]]; then
+  flags+=(--prerelease --latest=false)
+fi
+gh release create "$TAG" "${flags[@]}" "${wheels[0]}" "${sources[0]}" --verify-tag \
   --repo "$GITHUB_REPOSITORY" --title "Sonicprobe $TAG" --notes-file "$notes"

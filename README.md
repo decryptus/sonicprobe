@@ -6,7 +6,13 @@ A collection of Python infrastructure utilities used by
 The name belongs to this ecosystem's **Doctor Who** theme. Independent software;
 not affiliated with the television series.
 
-## Current release: 0.3.67
+## Release candidate 0.3.68rc1
+
+The [release notes](docs/release-0.3.68rc1.md) cover optional AI routing,
+per-model output limits and handling truncated answers. Install this preview
+explicitly with `python -m pip install sonicprobe==0.3.68rc1`.
+
+## Current stable release 0.3.67
 
 SQLite connections with `timeout_ms` now work on Python 3.15 while preserving timeout units and existing database behavior. Read the [release notes](docs/release-0.3.67.md) and [API guide](docs/argpolicy.md).
 
@@ -207,7 +213,7 @@ For the updated CSR return type and dependency requirements, see the
 See [argpolicy](docs/argpolicy.md) for literal argument and environment policies,
 regex and choice validation, option repetition and unchanged input forwarding.
 
-## Optional AI routing (development checkout)
+## Optional AI routing
 
 Use [model routing](docs/ai-routing.md) to select an ordered set of inference
 adapters for one task. An empty order makes no requests.

@@ -25,15 +25,27 @@ MAX_SECONDS = 3600
 Result = namedtuple('Result', 'source value attempted')
 
 
-class Unavailable(Exception):
+class AIError(Exception):
+    """Base for provider, validation and routing failures."""
+
+
+class Rejected(AIError):
+    """Permanent provider failure or refusal. The chain must stop."""
+
+
+class Unavailable(AIError):
     """Adapters explicitly signal a transient, safe-to-fail-over error."""
 
 
-class InvalidAnswer(Exception):
+class InvalidAnswer(AIError):
     """A validator may allow trying another model without pausing this one."""
 
 
-class Exhausted(Exception):
+class Truncated(InvalidAnswer):
+    """The provider explicitly reported reaching its output token budget."""
+
+
+class Exhausted(AIError):
     """No eligible backend succeeded. Never includes input or provider errors."""
 
     def __init__(self, attempted):
@@ -84,6 +96,10 @@ class Router(object):
             attempted.append(name)
             try:
                 raw = adapter(payload, min(self._timeout, deadline - now))
+            except Truncated:
+                # A larger output budget on the next model may suffice.
+                # This is independent of the current model's availability.
+                continue
             except Unavailable:
                 with self._lock:
                     self._until[name] = self._clock() + self._pause

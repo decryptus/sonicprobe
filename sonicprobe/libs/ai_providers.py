@@ -10,7 +10,8 @@ import re
 import uuid
 from io import BytesIO
 
-from .ai import STRING, Unavailable
+# Re-export Rejected for callers using the original adapter import.
+from .ai import STRING, Rejected, Truncated, Unavailable
 
 OPENAI = 'https://api.openai.com/v1/responses'
 TRANSCRIBE = 'https://api.openai.com/v1/audio/transcriptions'
@@ -18,15 +19,12 @@ ANTHROPIC = 'https://api.anthropic.com/v1/messages'
 GEMINI = 'https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent'
 MODEL = re.compile(r'\A[A-Za-z0-9._-]{1,128}\Z')
 KEY = re.compile(r'\A[!-~]{1,1024}\Z')
+DEFAULT_MAX_OUTPUT_TOKENS = 2048
 MAX_REPLY = 1024 * 1024
 MAX_INPUT = 8 * 1024 * 1024
 TEXT = ('openai', 'anthropic', 'gemini')
 SPEECH = ('openai', 'gemini')
 TRANSIENT = (408, 429, 500, 502, 503, 504, 529)
-
-
-class Rejected(Exception):
-    """Permanent failure, refusal, malformed response or truncated answer."""
 
 
 def post(url, headers, body, timeout):
@@ -73,6 +71,9 @@ def _read(provider, speech, data):
     if provider == 'openai':
         if speech:
             return data['text']
+        if (data['status'] == 'incomplete'
+                and (data.get('incomplete_details') or {}).get('reason') == 'max_output_tokens'):
+            raise Truncated('output_token_limit')
         if data['status'] == 'completed':
             for message in data['output']:
                 if message['type'] == 'message':
@@ -81,20 +82,27 @@ def _read(provider, speech, data):
                         return ''.join(p['text'] for p in parts)
                     break
     elif provider == 'anthropic':
+        if data['stop_reason'] == 'max_tokens':
+            raise Truncated('output_token_limit')
         if data['stop_reason'] == 'end_turn':
             return ''.join(p['text'] for p in data['content'] if p['type'] == 'text')
     else:
         item = data['candidates'][0]
+        if item['finishReason'] == 'MAX_TOKENS':
+            raise Truncated('output_token_limit')
         if item['finishReason'] == 'STOP':
             return ''.join(p['text'] for p in item['content']['parts'] if not p.get('thought'))
     raise Rejected('incomplete_answer')
 
 
-def provider(name, model, secret, speech=False, transport=post):
+def provider(name, model, secret, speech=False, transport=post,
+             max_output_tokens=DEFAULT_MAX_OUTPUT_TOKENS):
     """Build one adapter. Resolve the key only when this model is selected."""
     if (type(speech) is not bool or name not in (SPEECH if speech else TEXT)
             or not isinstance(model, STRING) or not MODEL.match(model) or not callable(secret)):
         raise ValueError('invalid_provider')
+    if type(max_output_tokens) is not int or max_output_tokens < 1:
+        raise ValueError('invalid_max_output_tokens')
 
     def invoke(payload, timeout):
         if speech:
@@ -114,10 +122,10 @@ def provider(name, model, secret, speech=False, transport=post):
                 url = TRANSCRIBE
                 content, body = _form(model, payload)
             else:
-                obj = dict(model=model, input=payload, store=False, max_output_tokens=2048)
+                obj = dict(model=model, input=payload, store=False, max_output_tokens=max_output_tokens)
         elif name == 'anthropic':
             url, auth = ANTHROPIC, ['x-api-key: ' + key, 'anthropic-version: 2023-06-01']
-            obj = dict(model=model, max_tokens=2048, messages=[dict(role='user', content=payload)])
+            obj = dict(model=model, max_tokens=max_output_tokens, messages=[dict(role='user', content=payload)])
         else:
             url, auth = GEMINI % model, ['x-goog-api-key: ' + key]
             if speech:
@@ -127,7 +135,7 @@ def provider(name, model, secret, speech=False, transport=post):
             else:
                 parts = [dict(text=payload)]
             obj = dict(contents=[dict(role='user', parts=parts)],
-                       generationConfig=dict(maxOutputTokens=2048))
+                       generationConfig=dict(maxOutputTokens=max_output_tokens))
         if not (speech and name == 'openai'):
             body = json.dumps(obj).encode('utf-8')
         status, raw = transport(url, auth + [content], body, timeout)
