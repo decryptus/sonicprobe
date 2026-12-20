@@ -14,6 +14,7 @@ Installation, configuration, public APIs and troubleshooting.
    release-0.3.65
    release-0.3.64
    argpolicy
+   ai-routing
    sql-access-modes
    sqlite-transactions
    sql-tls
