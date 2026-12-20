@@ -1,3 +1,17 @@
+python-sonicprobe (0.3.68~rc1) unstable; urgency=medium
+
+  * Add optional AI routing and bounded text and Ogg speech adapters.
+  * Configure max_output_tokens per model and fail over on token truncation.
+  * Centralize AI errors and retain the ai_providers.Rejected import.
+
+ -- Adrien Delle Cave <pypi@doowan.net>  Sun, 20 Dec 2026 12:00:00 +0100
+
+python-sonicprobe (0.3.67) unstable; urgency=medium
+
+  * Pass SQLite timeout by keyword for Python 3.15 compatibility.
+
+ -- Adrien Delle Cave <pypi@doowan.net>  Thu, 10 Dec 2026 13:05:00 +0100
+
 python-sonicprobe (0.3.66) unstable; urgency=medium
 
   * Supply missing origin headers on application mail and queued log messages.

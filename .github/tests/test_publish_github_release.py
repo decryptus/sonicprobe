@@ -59,6 +59,16 @@ class GitHubReleaseTests(unittest.TestCase):
         self.assertEqual(downloads[0][2],'42')
         self.assertTrue(any(x[:2]==['release','create'] and '--verify-tag' in x for x in self.commands()))
 
+        self.assertNotIn('--prerelease', self.commands()[-1])
+
+    def test_candidate_is_not_latest(self):
+        self.git('tag', 'v0.3.59rc1', self.tag_sha)
+        (self.root/'docs/release-0.3.59rc1.md').write_text('Candidate notes')
+        result = self.run_script(TAG='v0.3.59rc1')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn('--prerelease', self.commands()[-1])
+        self.assertIn('--latest=false', self.commands()[-1])
+
     def test_existing_release_is_never_overwritten(self):
         self.assertEqual(self.run_script(EXISTS='1').returncode,0)
         self.assertEqual(len(self.commands()),1)

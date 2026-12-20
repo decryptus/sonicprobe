@@ -117,3 +117,64 @@ class Routing(unittest.TestCase):
 
         first = provider('openai', 'test', lambda: 'dummy', transport=refusal)
         self.assertRaises(Rejected, Router({'a': first, 'b': self.fail}, ['a', 'b']).run, 'test')
+
+    def test_output_budget_mapping_and_default(self):
+        from sonicprobe.libs.ai import Unavailable
+
+        def capture(url, headers, body, timeout):
+            bodies.append(json.loads(body.decode('utf-8')))
+            return 503, b''
+
+        for limit in (2048, 8192):
+            options = {} if limit == 2048 else {'max_output_tokens': limit}
+            bodies = []
+            for name in ('openai', 'anthropic', 'gemini'):
+                invoke = provider(name, 'test', lambda: 'dummy', False, capture, **options)
+                self.assertRaises(Unavailable, invoke, 'test', 2)
+            invoke = provider('gemini', 'test', lambda: 'dummy', True, capture, **options)
+            self.assertRaises(Unavailable, invoke, b'OggSdata', 2)
+            self.assertEqual(bodies[0]['max_output_tokens'], limit)
+            self.assertEqual(bodies[1]['max_tokens'], limit)
+            for body in bodies[2:]:
+                self.assertEqual(body['generationConfig']['maxOutputTokens'], limit)
+        for bad in (True, False, 0, -1, 1.5, None, '42'):
+            self.assertRaises(ValueError, provider, 'openai', 'test', self.fail,
+                              max_output_tokens=bad)
+
+    def test_explicit_truncation_discards_partial_answers_without_cooldown(self):
+        from sonicprobe.libs.ai import Truncated
+        cases = (
+            ('openai', {'status': 'incomplete', 'incomplete_details': {'reason': 'max_output_tokens'}}),
+            ('anthropic', {'stop_reason': 'max_tokens', 'content': [{'type': 'text', 'text': 'partial'}]}),
+            ('gemini', {'candidates': [{'finishReason': 'MAX_TOKENS'}]}),
+        )
+        for name, data in cases:
+            def respond(url, headers, body, timeout):
+                return 200, json.dumps(data).encode('ascii')
+
+            first = provider(name, 'test', lambda: 'dummy', transport=respond)
+            self.assertRaises(Truncated, first, 'prompt', 1)
+            chain = Router({'a': first, 'b': lambda p, t: p}, ['a', 'b'], pause=60)
+            for _ in range(2):
+                answer = chain.run('prompt')
+                self.assertEqual(answer.attempted, ('a', 'b'))
+                self.assertEqual(answer.value, 'prompt')
+            self.assertRaises(Exhausted, Router({'a': first}, ['a']).run, 'prompt')
+
+    def test_shared_errors_and_permanent_failures(self):
+        from sonicprobe.libs import ai
+        self.assertIs(Rejected, ai.Rejected)
+        for error in (ai.Rejected, ai.InvalidAnswer, ai.Unavailable, ai.Exhausted, ai.Truncated):
+            self.assertTrue(issubclass(error, ai.AIError))
+        cases = (
+            ('openai', {'status': 'incomplete', 'incomplete_details': {'reason': 'content_filter'}}),
+            ('openai', {'status': 'incomplete'}),
+            ('anthropic', {'stop_reason': 'refusal'}),
+            ('gemini', {'candidates': [{'finishReason': 'SAFETY'}]}),
+        )
+        for name, data in cases:
+            def respond(url, headers, body, timeout):
+                return 200, json.dumps(data).encode('ascii')
+
+            first = provider(name, 'test', lambda: 'dummy', transport=respond)
+            self.assertRaises(ai.Rejected, Router({'a': first, 'b': self.fail}, ['a', 'b']).run, 'test')

@@ -41,6 +41,19 @@ class ReleaseSelectionTests(unittest.TestCase):
         self.assertEqual(self.select(), dict(tag="v0.0.68", create="true", publish="true"))
         self.assertEqual(self.git("tag"), "")  # Selection itself never writes a tag.
 
+    def test_release_candidate(self):
+        for filename in ('VERSION', 'RELEASE'):
+            (self.root / filename).write_text('0.0.68rc1\n')
+        self.assertEqual(self.select(), dict(tag='v0.0.68rc1', create='true', publish='true'))
+        self.select('refs/tags/v0.0.68', success=False)
+        self.assertEqual(self.select('refs/tags/v0.0.68rc1')['create'], 'false')
+
+    def test_bad_candidates(self):
+        for suffix in ('rc', 'rc0', 'rc01', 'rc1x', '-rc1'):
+            for filename in ('VERSION', 'RELEASE'):
+                (self.root / filename).write_text('0.0.68' + suffix)
+            self.select(success=False)
+
     def test_same_commit_can_retry(self):
         self.git("tag", "v0.0.68")
         self.assertEqual(self.select()["publish"], "true")
