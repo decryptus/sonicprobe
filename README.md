@@ -206,3 +206,8 @@ For the updated CSR return type and dependency requirements, see the
 
 See [argpolicy](docs/argpolicy.md) for literal argument and environment policies,
 regex and choice validation, option repetition and unchanged input forwarding.
+
+## Optional AI routing (development checkout)
+
+Use [model routing](docs/ai-routing.md) to select an ordered set of inference
+adapters for one task. An empty order makes no requests.
