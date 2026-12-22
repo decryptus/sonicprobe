@@ -67,7 +67,7 @@ release/deployment authorization and qualification gates. Never rewrite a releas
 
 The 0.3.67 driver fix belongs in Sonicprobe, which owns SQLite connection
 creation; HTTPdis and Atraxis must not patch the driver locally. The installed
-package matrix exercises Python 3.15 with both HTTPdis 0.7.2 and 0.8.0, while
+package matrix exercises Python 3.15 with HTTPdis 0.8.1, while
 preserving legacy interpreters. Existing real SQLite timeout assertions and
 driver-call checks cover units and the keyword-only argument contract.
 
