@@ -219,3 +219,23 @@ adapters for one task. An empty order makes no requests.
 The [TypeScript package](https://github.com/decryptus/sonicprobe/tree/master/typescript)
 contains standalone JSON validators, unique indexing and plain-text translation
 helpers. It is available from source for development.
+
+## Python message catalogs
+
+Use flat dictionaries with an English source and simple named fields.
+Check raw translations before applying the runtime fallback.
+
+```python
+from sonicprobe.libs.i18n import catalog, check_catalog
+
+english = {'welcome': 'Welcome {name}', 'close': 'Close'}
+french = {'welcome': 'Bienvenue {name}', 'close': 'Fermer'}
+check_catalog(english, french)
+messages = catalog(english, french)
+label = messages['welcome'].format(name='Alex')
+```
+
+Each call returns a fresh dictionary. Missing overrides use English.
+Unknown keys, blank messages and incompatible fields raise `CatalogError`.
+Escape literal braces with double braces. Attribute access, indexing,
+conversions and format specifications are unsupported.
