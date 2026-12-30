@@ -213,3 +213,9 @@ regex and choice validation, option repetition and unchanged input forwarding.
 
 Use [model routing](docs/ai-routing.md) to select an ordered set of inference
 adapters for one task. An empty order makes no requests.
+
+## TypeScript
+
+The [TypeScript package](https://github.com/decryptus/sonicprobe/tree/master/typescript)
+contains standalone JSON validators, unique indexing and plain-text translation
+helpers. It is available from source for development.
