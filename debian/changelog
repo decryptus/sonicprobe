@@ -1,3 +1,10 @@
+python-sonicprobe (0.3.69) unstable; urgency=medium
+
+  * Promote the message catalog implementation from 0.3.69~rc1.
+  * Require HTTPdis 0.8.1 or later.
+
+ -- Adrien Delle Cave <pypi@doowan.net>  Wed, 30 Dec 2026 14:37:00 +0100
+
 python-sonicprobe (0.3.69~rc1) unstable; urgency=medium
 
   * Validate translations against English keys and named placeholders.

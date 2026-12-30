@@ -6,11 +6,11 @@ A collection of Python infrastructure utilities used by
 The name belongs to this ecosystem's **Doctor Who** theme. Independent software;
 not affiliated with the television series.
 
-## Current stable release 0.3.68
+## Current stable release 0.3.69
 
-The [release notes](docs/release-0.3.68.md) cover optional AI routing,
-per-model output limits and handling truncated answers. See the
-[routing guide](docs/ai-routing.md) for configuration and failure modes.
+The [release notes](docs/release-0.3.69.md) describe message catalog
+validation, English fallback and the HTTPdis requirement. See the
+[routing guide](docs/ai-routing.md) for optional AI routing.
 
 ## What is here?
 
@@ -31,9 +31,7 @@ not a standalone monitoring product. Import only the functionality you need.
 python -m pip install sonicprobe
 ```
 
-The development checkout requires **HTTPdis 0.8.1 or later**. CI exercises
-HTTPdis 0.8.1 across maintained interpreters. This source requirement change does not replace
-the metadata of an already published sonicprobe package.
+Sonicprobe 0.3.69 requires **HTTPdis 0.8.1 or later**.
 
 Python 2.7 and Python 3.5+ remain declared for compatibility. Use maintained
 Python for new deployments; older interpreters need older dependency versions.
@@ -222,7 +220,7 @@ helpers. It is available from source for development.
 
 ## Python message catalogs
 
-Available in [0.3.69rc1](docs/release-0.3.69rc1.md) for testing.
+Available since [0.3.69](docs/release-0.3.69.md).
 
 Use flat dictionaries with an English source and simple named fields.
 Check raw translations before applying the runtime fallback.
