@@ -73,3 +73,39 @@ export function translator<T extends Catalog>(english: T, locale?: unknown) {
     });
   };
 }
+
+/** Decode an own JSON property without reading inherited defaults. */
+export function field<T>(value: unknown, key: string, decode: (raw: unknown) => T): T {
+  const row = record(value);
+  if (!Object.hasOwn(row, key)) throw new TypeError('missing_field');
+  return decode(row[key]);
+}
+
+/** Validate the size before invoking the decoder, independently of its signature. */
+export function list<T>(value: unknown, decode: (raw: unknown) => T, limit: number): T[] {
+  if (!Number.isSafeInteger(limit) || limit < 0 || !Array.isArray(value) || value.length > limit) {
+    throw new TypeError('invalid_list');
+  }
+  const result: T[] = [];
+  for (let i = 0; i < value.length; i++) {
+    if (!Object.hasOwn(value, i)) throw new TypeError('invalid_list');
+    result.push(decode(value[i]));
+  }
+  return result;
+}
+
+const MARKS = /\p{M}+/gu;
+const SPACES = /\s+/u;
+
+function fold(value: string) {
+  return value.normalize('NFD').toLowerCase().replace(MARKS, '');
+}
+
+/** Plain-text display search only. Preserve identifiers and original labels. */
+export function searchTerms(query: string): (...labels: string[]) => boolean {
+  const terms = fold(query).split(SPACES).filter(Boolean);
+  return (...labels) => {
+    const fields = labels.map(fold);
+    return terms.every(term => fields.some(label => label.includes(term)));
+  };
+}
