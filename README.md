@@ -222,6 +222,8 @@ helpers. It is available from source for development.
 
 ## Python message catalogs
 
+Available in [0.3.69rc1](docs/release-0.3.69rc1.md) for testing.
+
 Use flat dictionaries with an English source and simple named fields.
 Check raw translations before applying the runtime fallback.
 
