@@ -74,3 +74,9 @@ driver-call checks cover units and the keyword-only argument contract.
 Publishing this prepared version is a separate authorized operation: merging
 the version change triggers registry publication. Consumer adoption follows
 only after the fixed stable package and matching tag are available.
+
+## Catalog compatibility
+
+The shared validator in `sonicprobe.libs.i18n` has no storage or application
+dependency. Keep locale selection, file loading and output escaping in the
+consumer. Test complete raw dictionaries separately from partial overrides.
