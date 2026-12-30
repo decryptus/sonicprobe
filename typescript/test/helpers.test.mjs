@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {checkCatalog, record, text, translator, uniqueBy} from '@decryptus/sonicprobe';
+import {checkCatalog, field, list, record, searchTerms, text, translator, uniqueBy} from '@decryptus/sonicprobe';
 
 const en = {welcome:'Hello {name}', count:'{n} items'};
 const fr = {welcome:'Bonjour {name}', count:'{n} éléments'};
@@ -31,4 +31,30 @@ test('partial locale, English fallback, no recursive interpolation or global sta
   assert.throws(()=>t('welcome',Object.create({name:'Jo'})));
   assert.throws(()=>t('toString'));
   assert.throws(()=>translator(en,{welcome:'Missing parameter'}));
+});
+
+
+test('bound JSON lists and pass just the value to decoders with optional arguments', () => {
+  const payload = {items:[{name:'Paris'}, {name:'Hôtel'}]};
+  const names = field(payload, 'items', rows => list(rows, row => field(row, 'name', text), 2));
+  assert.deepEqual(names, ['Paris','Hôtel']);
+  assert.deepEqual(list(names, text, 2), names);
+  assert.deepEqual(list([], text, 0), []);
+  for (const limit of [-1, 0, 1, NaN, 2.5]) {
+    assert.throws(() => list(names, assert.fail, limit), /invalid_list/);
+  }
+  for (const bad of [null, {}, 'private', new Array(1)]) {
+    assert.throws(() => list(bad, assert.fail, 2), /invalid_list/);
+  }
+  assert.throws(() => field({}, 'constructor', assert.fail), /missing_field/);
+  assert.throws(() => list(['ok', null], text, 2), /invalid_text/);
+});
+
+test('display search matches all literal terms across labels regardless of accents or order', () => {
+  const matches = searchTerms('  CÔTE   hotel ');
+  assert.ok(matches('Ho\u0302tel', 'Côte d’Azur'));
+  assert.ok(!matches('Hôtel'));
+  assert.ok(!searchTerms('.*')('Paris'));
+  assert.ok(searchTerms(' ')('Paris'));
+  assert.ok(searchTerms('東京')('東京都'));
 });
