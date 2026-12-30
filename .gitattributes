@@ -9,3 +9,4 @@
 /sql_integration/ export-ignore
 /connection_integration/ export-ignore
 /tls_integration/ export-ignore
+/typescript/ export-ignore
